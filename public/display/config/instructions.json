@@ -1,0 +1,10 @@
+{
+    "overlayButton": [
+        {
+            "narration": "Identify the sound-overlay button that was clicked.",
+            "sourcePath": { "fileName": "root" },
+            "func": "closest",
+            "arguments": { "selector": "button[data-action]" }
+        }
+    ]
+}

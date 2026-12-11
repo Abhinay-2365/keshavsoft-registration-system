@@ -1,0 +1,4 @@
+[
+    { "event": "click", "action": "onFormClick" },
+    { "event": "keydown", "action": "onFormKeydown" }
+]

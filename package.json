@@ -1,0 +1,19 @@
+{
+  "name": "keshavsoft-registration-system",
+  "version": "1.0.0",
+  "description": "Appointment registration and notification system built with KeshavSoft libraries",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@keshavsoft/kschema": "^1.18.1",
+    "ws": "^8.23.2"
+  }
+}

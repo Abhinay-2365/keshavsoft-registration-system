@@ -1,0 +1,4 @@
+[
+    { "key": "name", "field": "name", "columnName": "name", "label": "Patient name", "type": "text", "dataType": "string", "isVisible": true },
+    { "key": "mobile", "field": "mobile", "columnName": "mobile", "label": "Mobile number", "type": "text", "dataType": "string", "isVisible": true }
+]

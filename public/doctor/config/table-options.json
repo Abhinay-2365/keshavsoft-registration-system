@@ -1,0 +1,5 @@
+{
+    "serial": true,
+    "search": { "showLabel": true, "showHelper": true, "showInput": true },
+    "options": { "showButton": true }
+}

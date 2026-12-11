@@ -1,0 +1,5 @@
+[
+    { "event": "open", "action": "onConnected" },
+    { "event": "close", "action": "onDisconnected" },
+    { "event": "message", "type": "state", "action": "onState" }
+]

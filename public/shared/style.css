@@ -1,0 +1,7 @@
+body { background: #f4f6f9; }
+.status-badge { font-size: .8rem; }
+.status-Waiting { background: #fff3cd; color: #664d03; }
+.status-Called { background: #cfe2ff; color: #084298; }
+.status-Completed { background: #d1e7dd; color: #0f5132; }
+.conn-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: #dc3545; margin-right: .35rem; }
+.conn-dot.online { background: #198754; }

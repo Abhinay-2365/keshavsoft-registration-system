@@ -1,0 +1,12 @@
+{
+  "columns": [
+    { "field": "pk", "type": "number", "primary": true, "isConsider": true },
+    { "field": "token", "type": "text", "isConsider": true, "pattern": "^A-\\d{3,}$" },
+    { "field": "name", "type": "text", "isInput": true, "isConsider": true, "minLength": 2, "maxLength": 60 },
+    { "field": "mobile", "type": "text", "isInput": true, "isConsider": true, "pattern": "^\\d{10}$" },
+    { "field": "status", "type": "text", "isConsider": true, "enum": ["Waiting", "Called", "Completed"], "defaultValue": "Waiting" },
+    { "field": "createdAt", "type": "text", "isConsider": true },
+    { "field": "calledAt", "type": "text", "isConsider": true },
+    { "field": "completedAt", "type": "text", "isConsider": true }
+  ]
+}

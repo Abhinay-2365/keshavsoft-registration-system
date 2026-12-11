@@ -1,0 +1,31 @@
+{
+    "panelButton": [
+        {
+            "narration": "Identify the action-panel button that was clicked.",
+            "sourcePath": { "fileName": "root" },
+            "func": "closest",
+            "arguments": { "selector": "button[data-action]" }
+        }
+    ],
+    "formResetButton": [
+        {
+            "narration": "Identify the form's Reset button.",
+            "sourcePath": { "fileName": "root" },
+            "func": "closest",
+            "arguments": { "selector": "#form-simple-reset-button-id" }
+        }
+    ],
+    "readFormValues": [
+        {
+            "narration": "Find all named controls inside the registration form.",
+            "sourcePath": { "fileName": "root" },
+            "func": "querySelectorAll",
+            "arguments": { "selector": "input[name], select[name], textarea[name]" }
+        },
+        {
+            "narration": "Map each control's value to its name: { name, mobile }.",
+            "sourcePath": { "fileName": "previous" },
+            "func": "mapNamedValues"
+        }
+    ]
+}
