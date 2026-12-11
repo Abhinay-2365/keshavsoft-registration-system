@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clinic Queue</title>
+<meta name="claude:search" content="A clinic appointment queue in one page. The front desk registers patients by name and mobile number, gets tokens like A-001, and calls the next patient. A waiting-room display panel shows the called patient with a chime and spoken announcement. Similar to a token display or queue management board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f6;--panel:#fff;--ink:#14262b;--mute:#5c7075;--line:#d5e0df;--teal:#0e7c7b;--teal-ink:#fff;--amber:#f2a900;--amber-ink:#2a1d00;--ok:#2e7d4f;--danger:#b3261e;--disp:#10393d;--disp-ink:#f4fbfa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1517;--panel:#142225;--ink:#e6f1f0;--mute:#93a9ac;--line:#25393c;--teal:#3fb8b6;--teal-ink:#04201f;--disp:#061c1e;--ok:#6fcf97;--danger:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1517;--panel:#142225;--ink:#e6f1f0;--mute:#93a9ac;--line:#25393c;--teal:#3fb8b6;--teal-ink:#04201f;--disp:#061c1e;--ok:#6fcf97;--danger:#ff8a80}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Public Sans",system-ui,sans-serif}
+h1,h2,.tok{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif}
+header{padding:20px 24px 0}
+h1{margin:0;font-size:1.6rem;font-weight:800}
+header p{margin:2px 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding:20px 24px 32px;max-width:1200px;margin:auto}
+@media(max-width:820px){main{grid-template-columns:1fr;padding:16px}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{margin:0 0 12px;font-size:1.1rem;font-weight:700}
+form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+@media(max-width:560px){form{grid-template-columns:1fr}}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--mute)}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-width:0}
+button{font:600 .95rem "Public Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:9px 14px;cursor:pointer}
+button.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.msg{min-height:1.4em;margin:8px 0 0;font-size:.9rem;color:var(--danger)}
+.msg.ok{color:var(--ok)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:.85rem}
+tr.sel td{background:color-mix(in srgb,var(--amber) 18%,transparent)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.8rem;font-weight:600;border:1px solid var(--line)}
+.pill.Waiting{color:var(--mute)}.pill.Called{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}.pill.Completed{color:var(--ok);border-color:var(--ok)}
+.empty{color:var(--mute);padding:14px 0}
+.display{background:var(--disp);color:var(--disp-ink);border-color:var(--disp);min-height:420px;display:flex;flex-direction:column}
+.display h2{color:var(--disp-ink);opacity:.8}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px}
+.tok{font-size:clamp(4rem,12vw,7rem);font-weight:800;line-height:1;color:var(--amber)}
+.who{font-size:1.8rem;font-weight:600}
+.hint{opacity:.7}
+.stage.flash .tok{animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.stage.flash .tok{animation:none}}
+.next{margin-top:12px;border-top:1px solid rgba(255,255,255,.2);padding-top:10px;font-size:.95rem;opacity:.85}
+.display button{background:transparent;color:var(--disp-ink);border-color:rgba(255,255,255,.4)}
+</style>
+</head>
+<body>
+<header><h1>Clinic Queue</h1><p>Register patients, call them in, and the waiting-room screen updates at once.</p></header>
+<main>
+<section aria-labelledby="h-desk">
+  <h2 id="h-desk">Front desk</h2>
+  <form id="f" novalidate>
+    <label>Patient name<input id="name" autocomplete="off" maxlength="60"></label>
+    <label>Mobile (10 digits)<input id="mobile" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+    <button class="primary" type="submit">Register patient</button>
+  </form>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="bar">
+    <button id="next" class="primary">Call next waiting</button>
+    <button id="callSel">Call selected</button>
+    <button id="recall">Recall</button>
+    <button id="done">Complete</button>
+    <button id="reset">Clear all</button>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Token</th><th>Name</th><th>Mobile</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="empty" id="empty">No patients yet. Register the first patient above.</p>
+</section>
+<section class="display" aria-labelledby="h-disp">
+  <h2 id="h-disp">Waiting-room display</h2>
+  <div class="stage" id="stage" aria-live="polite">
+    <div class="hint">Now calling</div>
+    <div class="tok" id="tok">&ndash;</div>
+    <div class="who" id="who">No patient called yet</div>
+  </div>
+  <div class="next" id="upnext"></div>
+  <p><button id="snd">Turn on sound</button></p>
+</section>
+</main>
+<script>
+(function(){
+var KEY="clinic-queue-v1",state={seq:0,items:[],current:null},sel=null,sound=false,ch=null,lastCall=0;
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.items)state=s}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}try{ch&&ch.postMessage("sync")}catch(e){}}
+try{ch=new BroadcastChannel(KEY);ch.onmessage=function(){load();render(true)}}catch(e){}
+var $=function(i){return document.getElementById(i)};
+function msg(t,ok){var m=$("msg");m.textContent=t;m.className="msg"+(ok?" ok":"")}
+function byId(id){return state.items.find(function(x){return x.id===id})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function register(n,m){
+  n=n.trim();
+  if(n.length<2)return"Enter the patient’s name (at least 2 characters).";
+  if(!/^\d{10}$/.test(m))return"Enter a 10-digit mobile number.";
+  state.seq++;state.items.push({id:state.seq,token:"A-"+String(state.seq).padStart(3,"0"),name:n,mobile:m,status:"Waiting"});save();return null}
+function completeCurrent(){var c=byId(state.current);if(c&&c.status==="Called")c.status="Completed"}
+function call(id){var p=byId(id);if(!p||p.status!=="Waiting")return false;completeCurrent();p.status="Called";state.current=p.id;state.calledAt=Date.now();save();return true}
+function chime(){try{var a=new (window.AudioContext||window.webkitAudioContext)();[660,880].forEach(function(f,i){var o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);var t=a.currentTime+i*.25;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.4)})}catch(e){}}
+function speak(p){try{var u=new SpeechSynthesisUtterance("Token "+p.token.replace("-"," ")+", "+p.name+", please come in.");speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function announce(p){if(!sound)return;chime();setTimeout(function(){speak(p)},650)}
+function render(fromSync){
+  var rows=$("rows");rows.innerHTML=state.items.map(function(p){
+    return'<tr class="'+(p.id===sel?"sel":"")+'"><td>'+p.token+"</td><td>"+esc(p.name)+"</td><td>"+p.mobile+'</td><td><span class="pill '+p.status+'">'+p.status+'</span></td><td><button data-id="'+p.id+'">Select</button></td></tr>'}).join("");
+  $("empty").style.display=state.items.length?"none":"block";
+  var c=byId(state.current),st=$("stage");
+  $("tok").textContent=c?c.token:"–";
+  $("who").textContent=c?c.name:"No patient called yet";
+  var w=state.items.filter(function(p){return p.status==="Waiting"});
+  $("upnext").textContent=w.length?"Waiting: "+w.length+". Next in line: "+w[0].token:"Nobody is waiting.";
+  if(c&&state.calledAt&&state.calledAt!==lastCall){lastCall=state.calledAt;st.classList.remove("flash");void st.offsetWidth;st.classList.add("flash");if(fromSync!==undefined||true)announce(c)}
+}
+$("f").addEventListener("submit",function(e){e.preventDefault();var err=register($("name").value,$("mobile").value);if(err){msg(err);return}
+  var p=state.items[state.items.length-1];msg("Registered "+p.name+" as "+p.token+".",true);$("name").value="";$("mobile").value="";$("name").focus();render()});
+$("rows").addEventListener("click",function(e){var b=e.target.closest("button[data-id]");if(b){sel=+b.dataset.id;render()}});
+$("next").onclick=function(){var w=state.items.find(function(p){return p.status==="Waiting"});if(!w){msg("Nobody is waiting.");return}call(w.id);msg("Calling "+w.token+".",true);render()};
+$("callSel").onclick=function(){var p=byId(sel);if(!p){msg("Select a patient first.");return}if(!call(sel)){msg(p.token+" is already "+p.status.toLowerCase()+".");return}msg("Calling "+p.token+".",true);render()};
+$("recall").onclick=function(){var c=byId(state.current);if(!c||c.status!=="Called"){msg("No patient is being called.");return}state.calledAt=Date.now();save();render();msg("Recalled "+c.token+".",true)};
+$("done").onclick=function(){var c=byId(state.current);if(!c||c.status!=="Called"){msg("No patient is being called.");return}c.status="Completed";save();render();msg(c.token+" completed.",true)};
+$("reset").onclick=function(){if(this.dataset.arm!=="1"){this.dataset.arm="1";this.textContent="Click again to clear";var b=this;setTimeout(function(){b.dataset.arm="";b.textContent="Clear all"},3000);return}
+  state={seq:0,items:[],current:null};sel=null;lastCall=0;save();render();this.dataset.arm="";this.textContent="Clear all";msg("Queue cleared.",true)};
+$("snd").onclick=function(){sound=!sound;this.textContent=sound?"Sound on (click to mute)":"Turn on sound";if(sound)chime()};
+load();lastCall=state.calledAt||0;render();
+})();
+</script>
+</body>
+</html>
